@@ -77,9 +77,9 @@ def init_db():
         )
     """)
 
-    # Safe Schema Migrations using PRAGMA
+    # Safe Schema Migrations using PRAGMA (Index 1 of PRAGMA table_info is column name)
     # Check tasks columns
-    tasks_cols = [c["name"] for c in conn.execute("PRAGMA table_info(tasks)").fetchall()]
+    tasks_cols = [c[1] for c in conn.execute("PRAGMA table_info(tasks)").fetchall()]
     if "time" not in tasks_cols:
         conn.execute("ALTER TABLE tasks ADD COLUMN time TEXT DEFAULT 'Morning'")
     if "xp" not in tasks_cols:
@@ -90,7 +90,7 @@ def init_db():
         conn.execute("ALTER TABLE tasks ADD COLUMN goal_id INTEGER")
 
     # Check goals columns
-    goals_cols = [c["name"] for c in conn.execute("PRAGMA table_info(goals)").fetchall()]
+    goals_cols = [c[1] for c in conn.execute("PRAGMA table_info(goals)").fetchall()]
     if "difficulty" not in goals_cols:
         conn.execute("ALTER TABLE goals ADD COLUMN difficulty TEXT DEFAULT 'Medium'")
 
@@ -132,6 +132,10 @@ def init_db():
 
     conn.commit()
     conn.close()
+
+
+# Ensure database initialization ALWAYS runs immediately when app is imported or started (for Gunicorn / WSGI / Render)
+init_db()
 
 
 def get_settings():
