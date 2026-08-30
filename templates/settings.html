@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winter Arc — Settings</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">❄️ <span>Winter Arc</span></div>
+        <div class="nav-links">
+            <a href="/">❄️ Home</a>
+            <a href="/weekly">📅 Week</a>
+            <a href="/goals">🎯 Goals</a>
+            <a href="/progress">📊 Progress</a>
+            <a href="/settings" class="active">⚙️ Settings</a>
+        </div>
+        <button id="theme-toggle" class="theme-toggle-btn">🌙 Dark</button>
+    </nav>
+
+    <div class="container">
+        <a href="/" class="back">← Back to Dashboard</a>
+
+        <div class="page-header">
+            <h1>⚙️ Profile & Settings</h1>
+            <p>Customize your Winter Arc timeline and daily productivity targets.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" class="settings-form card">
+            <div class="form-group">
+                <label for="name">👤 Your Name</label>
+                <input type="text" id="name" name="name" value="{{ settings.get('name', 'Nihal') }}" required placeholder="e.g. Nihal">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="start_date">📅 Winter Arc Start Date</label>
+                    <input type="date" id="start_date" name="start_date" value="{{ settings.get('start_date', '2026-08-01') }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="end_date">🏁 Winter Arc End Date</label>
+                    <input type="date" id="end_date" name="end_date" value="{{ settings.get('end_date', '2026-10-29') }}" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="daily_target">🎯 Daily Target Number of Tasks</label>
+                <input type="number" id="daily_target" name="daily_target" min="1" max="20" value="{{ settings.get('daily_target', '5') }}" required>
+                <small class="help-text">Set how many tasks you aim to complete each day.</small>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="wakeup_time">🌅 Preferred Wake-up Time</label>
+                    <input type="time" id="wakeup_time" name="wakeup_time" value="{{ settings.get('wakeup_time', '06:00') }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="sleep_time">🌙 Preferred Sleep Time</label>
+                    <input type="time" id="sleep_time" name="sleep_time" value="{{ settings.get('sleep_time', '22:30') }}" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary full-width">💾 Save Settings</button>
+        </form>
+
+        <div class="card info-box margin-top-lg">
+            <h3>❄️ Winter Arc Overview</h3>
+            <div class="arc-stats-summary margin-top-sm">
+                <div class="weekly-goal-row">
+                    <span class="label">Status:</span>
+                    <span class="value badge badge-primary">{{ winter_arc.status|upper }}</span>
+                </div>
+                <div class="weekly-goal-row">
+                    <span class="label">Current Day:</span>
+                    <span class="value">Day {{ winter_arc.current_day }} / {{ winter_arc.total_days }}</span>
+                </div>
+                <div class="weekly-goal-row">
+                    <span class="label">Current Week:</span>
+                    <span class="value">Week {{ winter_arc.current_week }}</span>
+                </div>
+                <div class="weekly-goal-row">
+                    <span class="label">Days Remaining:</span>
+                    <span class="value">{{ winter_arc.days_remaining }} Days</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</body>
+</html>

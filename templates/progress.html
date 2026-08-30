@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winter Arc — Progress & Analytics</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">❄️ <span>Winter Arc</span></div>
+        <div class="nav-links">
+            <a href="/">❄️ Home</a>
+            <a href="/weekly">📅 Week</a>
+            <a href="/goals">🎯 Goals</a>
+            <a href="/progress" class="active">📊 Progress</a>
+            <a href="/settings">⚙️ Settings</a>
+        </div>
+        <button id="theme-toggle" class="theme-toggle-btn">🌙 Dark</button>
+    </nav>
+
+    <div class="container">
+        <a href="/" class="back">← Back to Dashboard</a>
+
+        <div class="page-header">
+            <h1>📊 Your Winter Arc Analytics</h1>
+            <p>Track your level, consistency, streaks, and achievements.</p>
+        </div>
+
+        <!-- Winter Arc Banner -->
+        <div class="card arc-progress-banner">
+            <div class="arc-banner-header">
+                <div>
+                    <span class="badge badge-primary">WINTER ARC</span>
+                    <h2>Day {{ winter_arc.current_day }} <span class="subtext">/ {{ winter_arc.total_days }}</span></h2>
+                </div>
+                <div class="text-right">
+                    <span class="badge badge-accent">Week {{ winter_arc.current_week }}</span>
+                    <p class="remaining-text">⏳ {{ winter_arc.days_remaining }} days remaining</p>
+                </div>
+            </div>
+            <div class="progress-bar margin-top-sm">
+                <div class="progress-fill" style="width: {{ (winter_arc.current_day / winter_arc.total_days * 100)|round }}%;"></div>
+            </div>
+        </div>
+
+        <!-- Gamification Level & XP Card -->
+        <div class="card level-card">
+            <div class="level-card-top">
+                <div>
+                    <span class="badge badge-level">LEVEL {{ level_info.level }}</span>
+                    <h2 class="xp-title">{{ total_xp }} <span class="subtext">XP Total</span></h2>
+                </div>
+                <div class="text-right">
+                    <span class="xp-next-text">{{ level_info.progress_xp }} / {{ level_info.level_span }} XP to Level {{ level_info.level + 1 }}</span>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill level-fill" style="width: {{ level_info.percentage }}%;"></div>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">🎯</div>
+                <h2>{{ percentage }}%</h2>
+                <p>Overall Completion</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <h2>{{ completed }}</h2>
+                <p>Completed Tasks</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">⏳</div>
+                <h2>{{ remaining }}</h2>
+                <p>Remaining Tasks</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">🔥</div>
+                <h2>{{ streak }} <span class="subtext">Days</span></h2>
+                <p>Current Streak</p>
+                <small class="best-streak-label">🏆 Best: {{ best_streak }} Days</small>
+            </div>
+        </div>
+
+        <!-- Weekly Activity Chart -->
+        <div class="card margin-top-lg">
+            <h2>📅 This Week's Task Completion</h2>
+            <p class="subtext">Tasks completed each day from Monday to Sunday</p>
+
+            <div class="weekly-chart">
+                {% for d in weekly_stats %}
+                    <div class="chart-bar-container {% if d.is_today %}chart-today{% endif %}">
+                        <div class="chart-bar-wrap">
+                            {% set height_pct = (d.completed / d.total * 100) if d.total > 0 else 0 %}
+                            <div class="chart-bar-fill" style="height: {{ height_pct|round }}%;"></div>
+                        </div>
+                        <div class="chart-label">
+                            <strong>{{ d.short }}</strong>
+                            <small>{{ d.completed }}/{{ d.total }}</small>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Achievements Section -->
+        <div class="margin-top-lg">
+            <div class="section-title">
+                <h2>🏆 Achievements</h2>
+                <p class="subtext">Milestones earned through consistency and hard work</p>
+            </div>
+
+            <div class="achievements-grid">
+                {% for ach in achievements %}
+                    <div class="card achievement-card {% if ach.unlocked_at %}unlocked{% else %}locked{% endif %}">
+                        <div class="achievement-icon">{{ ach.icon }}</div>
+                        <div class="achievement-info">
+                            <h3>{{ ach.title }}</h3>
+                            <p>{{ ach.description }}</p>
+                            {% if ach.unlocked_at %}
+                                <span class="badge badge-unlocked">✅ Unlocked {{ ach.unlocked_at }}</span>
+                            {% else %}
+                                <span class="badge badge-locked">🔒 Locked</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</body>
+</html>

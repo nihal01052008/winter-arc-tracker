@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winter Arc — Edit Goal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">❄️ <span>Winter Arc</span></div>
+        <div class="nav-links">
+            <a href="/">❄️ Home</a>
+            <a href="/weekly">📅 Week</a>
+            <a href="/goals">🎯 Goals</a>
+            <a href="/progress">📊 Progress</a>
+            <a href="/settings">⚙️ Settings</a>
+        </div>
+        <button id="theme-toggle" class="theme-toggle-btn">🌙 Dark</button>
+    </nav>
+
+    <div class="container">
+        <a href="/weekly" class="back">← Back to Weekly Plan</a>
+
+        <div class="page-header">
+            <h1>✏️ Edit Goal</h1>
+            <p>Update your goal parameters.</p>
+        </div>
+
+        <form method="POST" class="goal-form card">
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select name="category" id="category">
+                    {% for cat in ["Fitness", "Academics", "Python", "Frontend", "Cybersecurity", "Mental Health", "Self Care"] %}
+                        <option value="{{ cat }}" {% if goal.category == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="time">Time of Day</label>
+                    <select name="time" id="time">
+                        {% for t in ["Morning", "Afternoon", "Evening"] %}
+                            <option value="{{ t }}" {% if goal.time == t %}selected{% endif %}>{{ t }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="day">Day</label>
+                    <select name="day" id="day">
+                        {% for d in ["Everyday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] %}
+                            <option value="{{ d }}" {% if goal.day == d %}selected{% endif %}>{{ d }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="difficulty">Difficulty (XP Reward)</label>
+                <select name="difficulty" id="difficulty">
+                    <option value="Easy" {% if goal.difficulty == 'Easy' %}selected{% endif %}>Easy (10 XP)</option>
+                    <option value="Medium" {% if goal.difficulty == 'Medium' or not goal.difficulty %}selected{% endif %}>Medium (20 XP)</option>
+                    <option value="Hard" {% if goal.difficulty == 'Hard' %}selected{% endif %}>Hard (30 XP)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="goal">What do you want to accomplish?</label>
+                <input type="text" name="goal" id="goal" value="{{ goal.goal }}" required placeholder="e.g. Practice Python for 1 hour">
+            </div>
+
+            <button type="submit" class="btn btn-primary full-width">💾 Save Changes</button>
+        </form>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</body>
+</html>

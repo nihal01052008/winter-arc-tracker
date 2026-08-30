@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winter Arc — Weekly Planner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">❄️ <span>Winter Arc</span></div>
+        <div class="nav-links">
+            <a href="/">❄️ Home</a>
+            <a href="/weekly" class="active">📅 Week</a>
+            <a href="/goals">🎯 Goals</a>
+            <a href="/progress">📊 Progress</a>
+            <a href="/settings">⚙️ Settings</a>
+        </div>
+        <button id="theme-toggle" class="theme-toggle-btn">🌙 Dark</button>
+    </nav>
+
+    <div class="container">
+        <a href="/" class="back">← Back to Dashboard</a>
+
+        <div class="page-header">
+            <h1>📅 Weekly Planner</h1>
+            <p>Your weekly Winter Arc blueprint grouped by day and session.</p>
+        </div>
+
+        <div class="weekly-days-list">
+            {% for day in days %}
+                <div class="card weekly-day-card">
+                    <div class="weekly-day-header">
+                        <h2>{{ day }}</h2>
+                    </div>
+
+                    {% set day_goals = [] %}
+                    {% for goal in goals %}
+                        {% if goal.day == day or goal.day == "Everyday" %}
+                            {% set _ = day_goals.append(goal) %}
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if day_goals %}
+                        <div class="weekly-sessions">
+                            {% for session in ["Morning", "Afternoon", "Evening"] %}
+                                {% set session_goals = [] %}
+                                {% for g in day_goals %}
+                                    {% if g.time == session %}
+                                        {% set _ = session_goals.append(g) %}
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% if session_goals %}
+                                    <div class="session-group">
+                                        <h4 class="session-title">
+                                            {% if session == "Morning" %}🌅 Morning
+                                            {% elif session == "Afternoon" %}☀️ Afternoon
+                                            {% else %}🌙 Evening
+                                            {% endif %}
+                                        </h4>
+
+                                        <div class="weekly-goals-list">
+                                            {% for g in session_goals %}
+                                                <div class="weekly-goal-row">
+                                                    <div class="weekly-goal-info">
+                                                        <span class="badge badge-category {{ g.category|lower|replace(' ', '-') }}">
+                                                            {{ g.category }}
+                                                        </span>
+                                                        {% if g.day == "Everyday" %}
+                                                            <span class="badge badge-everyday">Everyday</span>
+                                                        {% endif %}
+                                                        <strong class="goal-name">{{ g.goal }}</strong>
+                                                    </div>
+                                                    <div class="weekly-goal-actions">
+                                                        <a href="/edit-goal/{{ g.id }}" class="btn btn-secondary btn-icon" title="Edit">✏️</a>
+                                                        <a href="/delete-goal/{{ g.id }}" class="btn btn-danger btn-icon" onclick="return confirm('Delete goal?')" title="Delete">🗑️</a>
+                                                    </div>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="no-tasks-subtext">No routines set for {{ day }}.</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="actions-group margin-top-lg">
+            <a href="/goals" class="btn btn-primary full-width">🎯 Manage & Add Weekly Goals</a>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</body>
+</html>

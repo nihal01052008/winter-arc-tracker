@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winter Arc — Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-brand">❄️ <span>Winter Arc</span></div>
+        <div class="nav-links">
+            <a href="/" class="active">❄️ Home</a>
+            <a href="/weekly">📅 Week</a>
+            <a href="/goals">🎯 Goals</a>
+            <a href="/progress">📊 Progress</a>
+            <a href="/settings">⚙️ Settings</a>
+        </div>
+        <button id="theme-toggle" class="theme-toggle-btn">🌙 Dark</button>
+    </nav>
+
+    <div class="container">
+        <!-- Toast Notification Container -->
+        <div id="toast-container" class="toast-container"></div>
+
+        <!-- Dashboard Header -->
+        <header class="dashboard-header">
+            <div class="header-greeting">
+                <h1>Welcome back, {{ user_name }} 👋</h1>
+                <p class="today-date">{{ today }}</p>
+            </div>
+        </header>
+
+        <!-- Winter Arc Progress Banner -->
+        <div class="card winter-arc-banner">
+            <div class="arc-header-flex">
+                <div>
+                    <span class="badge badge-primary">WINTER ARC</span>
+                    <h2 class="arc-day-title">Day {{ winter_arc.current_day }} <span class="subtext">/ {{ winter_arc.total_days }}</span></h2>
+                </div>
+                <div class="arc-meta-right text-right">
+                    <span class="badge badge-accent">Week {{ winter_arc.current_week }}</span>
+                    <p class="days-left-text">⏳ {{ winter_arc.days_remaining }} days remaining</p>
+                </div>
+            </div>
+            <div class="progress-bar margin-top-xs">
+                <div class="progress-fill" style="width: {{ (winter_arc.current_day / winter_arc.total_days * 100)|round }}%;"></div>
+            </div>
+        </div>
+
+        <!-- Daily Motivation Quote -->
+        <section class="card quote-card">
+            <div class="quote-content">
+                <span class="quote-icon">💭</span>
+                <h2>"{{ quote }}"</h2>
+            </div>
+        </section>
+
+        <!-- Gamification XP & Level Section -->
+        <div class="card level-banner">
+            <div class="level-flex">
+                <div class="level-badge-wrap">
+                    <span class="badge badge-level">LEVEL {{ level_info.level }}</span>
+                    <strong class="total-xp-display">{{ level_info.current_xp }} XP</strong>
+                </div>
+                <div class="level-meta">
+                    <span>{{ level_info.progress_xp }} / {{ level_info.level_span }} XP to Level {{ level_info.level + 1 }}</span>
+                </div>
+            </div>
+            <div class="progress-bar margin-top-xs">
+                <div class="progress-fill level-fill" style="width: {{ level_info.percentage }}%;"></div>
+            </div>
+        </div>
+
+        <!-- Streak & Daily Target Progress Grid -->
+        <div class="dashboard-grid">
+            <div class="card streak-card">
+                <div class="streak-icon">🔥</div>
+                <div>
+                    <h3 id="streak-text">{{ streak }} Day Streak</h3>
+                    <small class="subtext">🏆 Best: {{ best_streak }} Days</small>
+                </div>
+            </div>
+
+            <div class="card target-card">
+                <div class="target-header">
+                    <span>🎯 Daily Target</span>
+                    <strong id="target-count">{{ today_completed }} / {{ daily_target }} tasks</strong>
+                </div>
+                <div class="progress-bar margin-top-xs">
+                    <div id="target-progress-fill" class="progress-fill" style="width: {{ target_percentage }}%;"></div>
+                </div>
+                {% if today_completed >= daily_target %}
+                    <div id="target-complete-badge" class="target-complete-badge">🔥 Daily Target Complete!</div>
+                {% else %}
+                    <div id="target-complete-badge" class="target-complete-badge hidden">🔥 Daily Target Complete!</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Task Sections Grouped by Session -->
+        <div class="section-title margin-top-lg">
+            <h2>📋 Today's Tasks</h2>
+        </div>
+
+        {% if not winter_arc.is_active %}
+            <div class="card notice-card">
+                <h3>❄️ Winter Arc Period Notice</h3>
+                {% if winter_arc.status == "upcoming" %}
+                    <p>Winter Arc starts on {{ winter_arc.start_date }}. Daily tasks will generate when the period begins!</p>
+                {% else %}
+                    <p>Winter Arc ended on {{ winter_arc.end_date }}. Great job completing your Winter Arc!</p>
+                {% endif %}
+            </div>
+        {% elif not tasks %}
+            <div class="card empty-state">
+                <p>No tasks scheduled for today. Add goals in the <a href="/goals">Goals page</a>!</p>
+            </div>
+        {% else %}
+            {% for session in ["Morning", "Afternoon", "Evening"] %}
+                <div class="session-box session-{{ session|lower }} margin-top-md">
+                    <div class="session-header-badge">
+                        {% if session == "Morning" %}🌅 Morning Section
+                        {% elif session == "Afternoon" %}☀️ Afternoon Section
+                        {% else %}🌙 Evening Section
+                        {% endif %}
+                    </div>
+
+                    {% set session_tasks = [] %}
+                    {% for task in tasks %}
+                        {% if task.time == session %}
+                            {% set _ = session_tasks.append(task) %}
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if session_tasks %}
+                        <div class="session-tasks-list">
+                            {% for task in session_tasks %}
+                                <div class="card task-card {{ task.category|lower|replace(' ', '-') }} {% if task.completed == 1 %}completed-card{% endif %}" id="task-card-{{ task.id }}">
+                                    <div class="task-top">
+                                        <span class="badge badge-category {{ task.category|lower|replace(' ', '-') }}">
+                                            {% if task.category == "Fitness" %}🏋️
+                                            {% elif task.category == "Academics" %}📚
+                                            {% elif task.category == "Python" %}🐍
+                                            {% elif task.category == "Frontend" %}💻
+                                            {% elif task.category == "Cybersecurity" %}🔐
+                                            {% elif task.category == "Mental Health" %}🧠
+                                            {% elif task.category == "Self Care" %}✨
+                                            {% else %}🎯
+                                            {% endif %}
+                                            {{ task.category }}
+                                        </span>
+                                        <span class="badge badge-xp">+{{ task.xp }} XP</span>
+                                    </div>
+
+                                    <h3 class="task-title">{{ task.title }}</h3>
+
+                                    <div class="task-actions" id="task-actions-{{ task.id }}">
+                                        <button class="btn btn-secondary btn-sm" onclick="showDetails('{{ task.id }}')">🧠 Know More</button>
+                                        {% if task.completed == 1 %}
+                                            <span class="completed-badge">✅ Completed</span>
+                                        {% else %}
+                                            <button class="btn btn-success btn-sm" onclick="completeTask('{{ task.id }}')">✅ Mark Complete</button>
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- Know More Modal -->
+                                    <div id="modal-{{ task.id }}" class="modal" onclick="closeDetailsOnClickOutside(event, '{{ task.id }}')">
+                                        <div class="modal-content card" onclick="event.stopPropagation()">
+                                            <button class="modal-close" onclick="closeDetails('{{ task.id }}')">✕</button>
+                                            
+                                            <div class="modal-header">
+                                                <span class="badge badge-category {{ task.category|lower|replace(' ', '-') }}">{{ task.category }}</span>
+                                                <h2>🎯 {{ task.title }}</h2>
+                                            </div>
+
+                                            <div class="task-details-formatted">
+                                                {% for line in task.details.split('\n\n') %}
+                                                    {% if line.strip() %}
+                                                        <div class="detail-section-block">
+                                                            {{ line|replace('\n', '<br>')|safe }}
+                                                        </div>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            </div>
+
+                                            <div class="modal-actions margin-top-md">
+                                                {% if task.completed == 0 %}
+                                                    <button class="btn btn-success full-width" onclick="completeTaskFromModal('{{ task.id }}')">✅ Mark Complete (+{{ task.xp }} XP)</button>
+                                                {% else %}
+                                                    <span class="completed-badge full-width text-center">✅ Completed</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="no-tasks-subtext">No {{ session|lower }} tasks scheduled.</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Navigation Links Footer -->
+        <div class="dashboard-footer-actions margin-top-lg">
+            <a href="/weekly" class="btn btn-secondary">📅 View Weekly Plan</a>
+            <a href="/goals" class="btn btn-secondary">🎯 Manage Goals</a>
+            <a href="/progress" class="btn btn-secondary">📊 View Progress</a>
+        </div>
+    </div>
+
+    <!-- Theme & Interactivity Scripts -->
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script>
+        function showDetails(id) {
+            document.getElementById("modal-" + id).style.display = "flex";
+        }
+
+        function closeDetails(id) {
+            document.getElementById("modal-" + id).style.display = "none";
+        }
+
+        function closeDetailsOnClickOutside(event, id) {
+            if (event.target.classList.contains('modal')) {
+                closeDetails(id);
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.innerHTML = message;
+            container.appendChild(toast);
+
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function completeTask(taskId) {
+            fetch(`/api/complete/${taskId}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    closeDetails(taskId);
+
+                    const card = document.getElementById(`task-card-${taskId}`);
+                    const actions = document.getElementById(`task-actions-${taskId}`);
+                    if (card) card.classList.add('completed-card');
+                    if (actions) {
+                        actions.innerHTML = `
+                            <button class="btn btn-secondary btn-sm" onclick="showDetails('${taskId}')">🧠 Know More</button>
+                            <span class="completed-badge">✅ Completed</span>
+                        `;
+                    }
+
+                    showToast(`✅ Task Complete! +${data.xp_gained} XP`, 'success');
+
+                    if (data.all_today_completed) {
+                        setTimeout(() => {
+                            showToast(`🎉 DAY COMPLETE! 🔥 Streak increased!`, 'celebrate');
+                        }, 800);
+                    }
+
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1200);
+                }
+            })
+            .catch(() => {
+                window.location.href = `/complete/${taskId}`;
+            });
+        }
+
+        function completeTaskFromModal(taskId) {
+            closeDetails(taskId);
+            completeTask(taskId);
+        }
+    </script>
+</body>
+
+</html>

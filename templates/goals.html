@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winter Arc — Goal Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">❄️ <span>Winter Arc</span></div>
+        <div class="nav-links">
+            <a href="/">❄️ Home</a>
+            <a href="/weekly">📅 Week</a>
+            <a href="/goals" class="active">🎯 Goals</a>
+            <a href="/progress">📊 Progress</a>
+            <a href="/settings">⚙️ Settings</a>
+        </div>
+        <button id="theme-toggle" class="theme-toggle-btn">🌙 Dark</button>
+    </nav>
+
+    <div class="container">
+        <a href="/" class="back">← Back to Dashboard</a>
+
+        <div class="page-header">
+            <h1>🎯 Goal Management</h1>
+            <p>Set your recurring routine. Build discipline that lasts.</p>
+        </div>
+
+        {% if duplicate_error %}
+            <div class="alert alert-warning">
+                ⚠️ {{ duplicate_error }}
+            </div>
+        {% endif %}
+
+        <form method="POST" class="goal-form card">
+            <h2>➕ Add New Goal</h2>
+
+            <div class="form-group margin-top-sm">
+                <label for="category">Category</label>
+                <select name="category" id="category">
+                    <option value="Fitness">🏋️ Fitness</option>
+                    <option value="Academics">📚 Academics</option>
+                    <option value="Python">🐍 Python</option>
+                    <option value="Frontend">💻 Frontend</option>
+                    <option value="Cybersecurity">🔐 Cybersecurity</option>
+                    <option value="Mental Health">🧠 Mental Health</option>
+                    <option value="Self Care">✨ Self Care</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="time">Time of Day</label>
+                    <select name="time" id="time">
+                        <option value="Morning">🌅 Morning</option>
+                        <option value="Afternoon">☀️ Afternoon</option>
+                        <option value="Evening">🌙 Evening</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="day">Day</label>
+                    <select name="day" id="day">
+                        <option value="Everyday">🔁 Everyday</option>
+                        <option value="Monday">Monday</option>
+                        <option value="Tuesday">Tuesday</option>
+                        <option value="Wednesday">Wednesday</option>
+                        <option value="Thursday">Thursday</option>
+                        <option value="Friday">Friday</option>
+                        <option value="Saturday">Saturday</option>
+                        <option value="Sunday">Sunday</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="difficulty">Difficulty (XP Reward)</label>
+                <select name="difficulty" id="difficulty">
+                    <option value="Easy">Easy (10 XP)</option>
+                    <option value="Medium" selected>Medium (20 XP)</option>
+                    <option value="Hard">Hard (30 XP)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="goal">Goal Objective</label>
+                <input type="text" name="goal" id="goal" placeholder="e.g. Learn Python for 1 hour" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary full-width">➕ Add Goal</button>
+        </form>
+
+        <div class="section-title margin-top-lg">
+            <h2>📋 Existing Goals</h2>
+        </div>
+
+        {% if goals %}
+            <div class="goals-grid">
+                {% for g in goals %}
+                    <div class="card goal-item-card">
+                        <div>
+                            <div class="goal-item-header">
+                                <span class="badge badge-category {{ g.category|lower|replace(' ', '-') }}">
+                                    {{ g.category }}
+                                </span>
+                                <span class="badge badge-time">{{ g.time }}</span>
+                                <span class="badge badge-day">{{ g.day }}</span>
+                            </div>
+                            <h3 class="goal-item-title">{{ g.goal }}</h3>
+                        </div>
+                        <div class="goal-item-actions">
+                            <a href="/edit-goal/{{ g.id }}" class="btn btn-secondary btn-sm">✏️ Edit</a>
+                            <a href="/delete-goal/{{ g.id }}" class="btn btn-danger btn-sm" onclick="return confirm('Delete this goal?')">🗑️ Delete</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card empty-state">
+                <p>No goals added yet. Add your first goal above!</p>
+            </div>
+        {% endif %}
+
+        <div class="actions-group margin-top-md">
+            <a href="/weekly" class="btn btn-secondary full-width">📅 View Weekly Schedule</a>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</body>
+</html>
